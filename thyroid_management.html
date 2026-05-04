@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甲状腺癌术后管理 - H5版本</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8f5e8 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1AAD19;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab.active {
+            background: #1AAD19;
+            color: white;
+        }
+        
+        .nav-tab:hover {
+            background: #f0f9f0;
+        }
+        
+        .nav-tab.active:hover {
+            background: #1AAD19;
+        }
+        
+        .page-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-input:focus {
+            border-color: #1AAD19;
+            outline: none;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        .btn {
+            background: #1AAD19;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #189e16;
+        }
+        
+        .result-card {
+            background: #f0f9f0;
+            border: 2px solid #1AAD19;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .result-title {
+            font-weight: bold;
+            color: #1AAD19;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .dose-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1AAD19;
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .switch-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .switch-label {
+            margin-right: 15px;
+            font-weight: 500;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #1AAD19;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table th {
+            background: #f5f5f5;
+            font-weight: 500;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .page-content {
+                padding: 20px;
+            }
+            
+            .nav-tab {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🩺</div>
+            <div class="title">甲状腺癌术后管理</div>
+            <div class="subtitle">科学管理，健康生活 - H5版本</div>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-page="home">首页</button>
+            <button class="nav-tab" data-page="dose">剂量计算</button>
+            <button class="nav-tab" data-page="tgChart">TG曲线</button>
+            <button class="nav-tab" data-page="guide">医学指南</button>
+        </div>
+        
+        <!-- 首页 -->
+        <div id="home-page" class="page-content">
+            <h2>欢迎使用甲状腺癌术后管理系统</h2>
+            <p style="margin: 20px 0; line-height: 1.6;">
+                本系统基于最新国际治疗指南（ATA/ETA/中国抗癌协会指南），
+                为甲状腺癌全切术后患者提供科学的优甲乐剂量管理和随访指导。
+            </p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px;">
+                <div class="quick-card" onclick="showPage('dose')">
+                    <div style="font-size: 32px; margin-bottom: 10px;">💊</div>
+                    <div style="font-weight: 500;">剂量计算</div>
+                    <div style="font-size: 12px; color: #666;">基于体重和风险分级</div>
+                </div>
+                
+                <div class="quick-card" onclick="showPage('tgChart')">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📊</div>
+                    <div style="font-weight: 500;">TG曲线</div>
+                    <div style="font-size: 12px; color: #666;">监测肿瘤标志物</div>
+                </div>
+                
+                <div class="quick-card" onclick="showPage('guide')">
+                    <div style="font-size: 32px; margin-bottom: 10px;">📚</div>
+                    <div style="font-weight: 500;">医学指南</div>
+                    <div style="font-size: 12px; color: #666;">最新治疗标准</div>
+                </div>
+                
+                <div class="quick-card">
+                    <div style="font-size: 32px; margin-bottom: 10px;">⏰</div>
+                    <div style="font-weight: 500;">复查提醒</div>
+                    <div style="font-size: 12px; color: #666;">重要检查时间</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: #f0f9f0; border-radius: 12px;">
+                <div style="font-weight: bold; color: #1AAD19; margin-bottom: 10px;">今日提醒</div>
+                <div>按时服药，定期复查，保持健康生活方式</div>
+            </div>
+        </div>
+        
+        <!-- 剂量计算页面 -->
+        <div id="dose-page" class="page-content hidden">
+            <h2>优甲乐剂量计算</h2>
+            <p style="color: #666; margin-bottom: 20px;">基于ATA/ETA最新指南</p>
+            
+            <div class="form-group">
+                <label class="form-label">体重 (kg)</label>
+                <input type="number" id="weight" class="form-input" placeholder="请输入体重">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">风险分级</label>
+                <select id="risk-level" class="form-select">
+                    <option value="0">低风险</option>
+                    <option value="1">中风险</option>
+                    <option value="2">高风险</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">TSH目标值</label>
+                <div id="tsh-target" style="color: #1AAD19; font-weight: 500; padding: 12px; background: #f0f9f0; border-radius: 8px;">
+                    0.5-2.0 mIU/L
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">当前TSH值 (可选)</label>
+                <input type="number" id="current-tsh" class="form-input" placeholder="当前TSH值">
+            </div>
+            
+            <button class="btn" onclick="calculateDose()">计算剂量</button>
+            
+            <div id="dose-result" class="result-card hidden">
+                <div class="result-title">推荐剂量</div>
+                <div id="dose-value" class="dose-value"></div>
+                <div style="margin-bottom: 10px;">
+                    <strong>用药建议：</strong>
+                    <span id="dose-advice"></span>
+                </div>
+                <div>
+                    <strong>下次复查：</strong>
+                    <span id="next-check"></span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                <div style="font-weight: bold; margin-bottom: 10px;">剂量计算说明</div>
+                <div style="font-size: 14px; line-height: 1.5;">
+                    • 低风险：1.6-2.0 μg/kg/天<br>
+                    • 中风险：2.0-2.5 μg/kg/天<br>
+                    • 高风险：2.5-3.0 μg/kg/天<br>
+                    • 根据TSH目标值调整
+                </div>
+            </div>
+        </div>
+        
+        <!-- TG曲线页面 -->
+        <div id="tgChart-page" class="page-content hidden">
+            <h2>TG检测值曲线</h2>
+            <p style="color: #666; margin-bottom: 20px;">甲状腺球蛋白监测</p>
+            
+            <div class="switch-group">
+                <span class="switch-label">TG抗体状态：</span>
+                <label class="switch">
+                    <input type="checkbox" id="tgab-switch" onchange="toggleTGAbChart()">
+                    <span class="slider"></span>
+                </label>
+                <span id="tgab-status" style="margin-left: 10px; color: #1AAD19; font-weight: 500;">阴性</span>
+            </div>
+            
+            <div id="tg-chart-container">
+                <div class="chart-container" id="tg-chart"></div>
+                <div style="text-align: center; color: #ff6b6b; font-weight: 500;">风险阈值：2.0 ng/mL</div>
+            </div>
+            
+            <div id="tgab-chart-container" class="hidden">
+                <div class="chart-container" id="tgab-chart"></div>
+                <div style="text-align: center; color: #ff6b6b; font-weight: 500;">阳性阈值：115 IU/mL</div>
+            </div>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>检测类型</th>
+                        <th>检测值</th>
+                        <th>日期</th>
+                    </tr>
+                </thead>
+                <tbody id="tg-records">
+                    <tr>
+                        <td>TG</td>
+                        <td>1.2 ng/mL</td>
+                        <td>2024-01-15</td>
+                    </tr>
+                    <tr>
+                        <td>TG</td>
+                        <td>0.8 ng/mL</td>
+                        <td>2024-04-20</td>
+                    </tr>
+                    <tr>
+                        <td>TG</td>
+                        <td>1.5 ng/mL</td>
+                        <td>2024-07-10</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 医学指南页面 -->
+        <div id="guide-page" class="page-content hidden">
+            <h2>医学指南</h2>
+            <p style="color: #666; margin-bottom: 20px;">最新国际治疗标准</p>
+            
+            <div class="guide-item">
+                <div class="guide-header" onclick="toggleGuide(0)">
+                    <span style="font-weight: 500;">ATA指南摘要</span>
+                    <span id="guide-icon-0">▶</span>
+                </div>
+                <div id="guide-content-0" class="hidden" style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <p><strong>美国甲状腺协会指南要点：</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.6;">
+                        <li>低风险患者：TSH目标0.5-2.0 mIU/L</li>
+                        <li>中风险患者：TSH目标0.1-0.5 mIU/L</li>
+                        <li>高风险患者：TSH目标＜0.1 mIU/L</li>
+                        <li>定期监测TG和TGAb</li>
+                        <li>每6-12个月复查颈部超声</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="guide-item" style="margin-top: 15px;">
+                <div class="guide-header" onclick="toggleGuide(1)">
+                    <span style="font-weight: 500;">ETA指南摘要</span>
+                    <span id="guide-icon-1">▶</span>
+                </div>
+                <div id="guide-content-1" class="hidden" style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <p><strong>欧洲甲状腺协会指南要点：</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.6;">
+                        <li>强调个体化治疗</li>
+                        <li>关注生活质量和副作用</li>
+                        <li>推荐动态风险评估</li>
+                        <li>重视患者教育和自我管理</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="guide-item" style="margin-top: 15px;">
+                <div class="guide-header" onclick="toggleGuide(2)">
+                    <span style="font-weight: 500;">中国指南摘要</span>
+                    <span id="guide-icon-2">▶</span>
+                </div>
+                <div id="guide-content-2" class="hidden" style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <p><strong>中国抗癌协会指南要点：</strong></p>
+                    <ul style="margin-left: 20px; line-height: 1.6;">
+                        <li>结合中国人群特点</li>
+                        <li>强调中医辅助治疗</li>
+                        <li>关注心理健康支持</li>
+                        <li>推荐综合治疗方案</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 数据记录管理 -->
+            <div style="margin-top: 30px; padding: 20px; background: white; border-radius: 12px; border: 2px solid #e9ecef;">
+                <h3 style="margin-bottom: 20px;">个人数据记录</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">记录类型</label>
+                    <select id="record-type" class="form-select">
+                        <option value="tg">TG值</option>
+                        <option value="tgab">TGAb值</option>
+                        <option value="tsh">TSH值</option>
+                        <option value="medication">服药记录</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">检测值</label>
+                    <input type="number" id="record-value" class="form-input" placeholder="请输入检测值">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">日期</label>
+                    <input type="date" id="record-date" class="form-input">
+                </div>
+                
+                <button class="btn" onclick="addRecord()" style="width: auto; padding: 10px 20px;">添加记录</button>
+                
+                <div id="records-list" style="margin-top: 20px;">
+                    <!-- 记录列表将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面导航功能
+        function showPage(pageName) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // 显示目标页面
+            document.getElementById(pageName + '-page').classList.remove('hidden');
+            
+            // 更新导航标签
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+        }
+        
+        // 绑定导航标签点击事件
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                showPage(this.getAttribute('data-page'));
+            });
+        });
+        
+        // 风险级别变化时更新TSH目标
+        document.getElementById('risk-level').addEventListener('change', function() {
+            const targets = ['0.5-2.0 mIU/L', '0.1-0.5 mIU/L', '<0.1 mIU/L'];
+            document.getElementById('tsh-target').textContent = targets[this.value] || '0.5-2.0 mIU/L';
+        });
+        
+        // 剂量计算功能
+        function calculateDose() {
+            const weight = document.getElementById('weight').value;
+            const riskLevel = document.getElementById('risk-level').value;
+            const currentTSH = document.getElementById('current-tsh').value;
+            
+            if (!weight) {
+                alert('请输入体重');
+                return;
+            }
+            
+            const weightNum = parseFloat(weight);
+            let dosePerKg;
+            
+            switch (riskLevel) {
+                case '0': // 低风险
+                    dosePerKg = 1.8;
+                    break;
+                case '1': // 中风险
+                    dosePerKg = 2.2;
+                    break;
+                case '2': // 高风险
+                    dosePerKg = 2.8;
+                    break;
+                default:
+                    dosePerKg = 1.8;
+            }
+            
+            const baseDose = weightNum * dosePerKg;
+            const finalDose = Math.round(baseDose / 25) * 25; // 按25μg调整
+            
+            let advice = '';
+            if (currentTSH) {
+                const tshNum = parseFloat(currentTSH);
+                if (tshNum > 2.0) {
+                    advice = 'TSH偏高，建议增加剂量25-50μg';
+                } else if (tshNum < 0.1) {
+                    advice = 'TSH偏低，建议减少剂量25μg';
+                } else {
+                    advice = 'TSH在目标范围内，维持当前剂量';
+                }
+            } else {
+                advice = '建议开始服药后6-8周复查TSH';
+            }
+            
+            const nextDate = new Date();
+            nextDate.setMonth(nextDate.getMonth() + 3);
+            
+            document.getElementById('dose-value').textContent = finalDose + ' μg/天';
+            document.getElementById('dose-advice').textContent = advice;
+            document.getElementById('next-check').textContent = nextDate.toLocaleDateString('zh-CN');
+            document.getElementById('dose-result').classList.remove('hidden');
+        }
+        
+        // TG抗体切换功能
+        function toggleTGAbChart() {
+            const isTGAbPositive = document.getElementById('tgab-switch').checked;
+            document.getElementById('tgab-status').textContent = isTGAbPositive ? '阳性' : '阴性';
+            
+            if (isTGAbPositive) {
+                document.getElementById('tg-chart-container').classList.add('hidden');
+                document.getElementById('tgab-chart-container').classList.remove('hidden');
+                initTGAbChart();
+            } else {
+                document.getElementById('tg-chart-container').classList.remove('hidden');
+                document.getElementById('tgab-chart-container').classList.add('hidden');
+                initTGChart();
+            }
+        }
+        
+        // 初始化TG图表
+        function initTGChart() {
+            const chartDom = document.getElementById('tg-chart');
+            const myChart = echarts.init(chartDom);
+            
+            const option = {
+                title: {
+                    text: 'TG值变化曲线',
+                    left: 'center'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['2024-01', '2024-04', '2024-07']
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'TG值 (ng/mL)'
+                },
+                series: [{
+                    data: [1.2, 0.8, 1.5],
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: {
+                        color: '#1AAD19',
+                        width: 3
+                    },
+                    itemStyle: {
+                        color: '#1AAD19'
+                    }
+                }],
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                }
+            };
+            
+            myChart.setOption(option);
+        }
+        
+        // 初始化TGAb图表
+        function initTGAbChart() {
+            const chartDom = document.getElementById('tgab-chart');
+            const myChart = echarts.init(chartDom);
+            
+            const option = {
+                title: {
+                    text: 'TGAb值变化曲线',
+                    left: 'center'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['2024-01', '2024-04', '2024-07']
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'TGAb值 (IU/mL)'
+                },
+                series: [{
+                    data: [80, 95, 110],
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: {
+                        color: '#ff6b6b',
+                        width: 3
+                    },
+                    itemStyle: {
+                        color: '#ff6b6b'
+                    }
+                }],
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                }
+            };
+            
+            myChart.setOption(option);
+        }
+        
+        // 指南展开/收起功能
+        function toggleGuide(index) {
+            const content = document.getElementById('guide-content-' + index);
+            const icon = document.getElementById('guide-icon-' + index);
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.textContent = '▼';
+            } else {
+                content.classList.add('hidden');
+                icon.textContent = '▶';
+            }
+        }
+        
+        // 数据记录管理功能
+        let userRecords = JSON.parse(localStorage.getItem('thyroid_records')) || [];
+        
+        function addRecord() {
+            const type = document.getElementById('record-type').value;
+            const value = document.getElementById('record-value').value;
+            const date = document.getElementById('record-date').value;
+            
+            if (!value || !date) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            const record = {
+                id: Date.now(),
+                type: type,
+                value: parseFloat(value),
+                date: date,
+                timestamp: new Date().toISOString()
+            };
+            
+            userRecords.push(record);
+            localStorage.setItem('thyroid_records', JSON.stringify(userRecords));
+            
+            // 清空表单
+            document.getElementById('record-value').value = '';
+            document.getElementById('record-date').value = '';
+            
+            // 刷新记录列表
+            displayRecords();
+            
+            alert('记录添加成功！');
+        }
+        
+        function displayRecords() {
+            const container = document.getElementById('records-list');
+            if (userRecords.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">暂无记录</p>';
+                return;
+            }
+            
+            // 按日期倒序排序
+            const sortedRecords = [...userRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            container.innerHTML = sortedRecords.map(record => `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-weight: 500;">${getTypeName(record.type)}</span>
+                        <span style="margin-left: 10px;">${record.value} ${getUnit(record.type)}</span>
+                    </div>
+                    <div>
+                        <span style="color: #666; margin-right: 10px;">${record.date}</span>
+                        <button onclick="deleteRecord(${record.id})" style="color: #ff6b6b; border: none; background: none; cursor: pointer;">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getTypeName(type) {
+            const names = {
+                'tg': 'TG',
+                'tgab': 'TGAb',
+                'tsh': 'TSH',
+                'medication': '服药'
+            };
+            return names[type] || type;
+        }
+        
+        function getUnit(type) {
+            const units = {
+                'tg': 'ng/mL',
+                'tgab': 'IU/mL',
+                'tsh': 'mIU/L',
+                'medication': 'μg/天'
+            };
+            return units[type] || '';
+        }
+        
+        function deleteRecord(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                userRecords = userRecords.filter(record => record.id !== id);
+                localStorage.setItem('thyroid_records', JSON.stringify(userRecords));
+                displayRecords();
+            }
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('load', function() {
+            // 初始化TG图表
+            initTGChart();
+            
+            // 显示记录列表
+            displayRecords();
+            
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('record-date').value = today;
+            
+            // 响应式调整图表大小
+            window.addEventListener('resize', function() {
+                const tgChart = echarts.getInstanceByDom(document.getElementById('tg-chart'));
+                const tgabChart = echarts.getInstanceByDom(document.getElementById('tgab-chart'));
+                if (tgChart) tgChart.resize();
+                if (tgabChart) tgabChart.resize();
+            });
+        });
+        
+        // 快速卡片样式
+        const style = document.createElement('style');
+        style.textContent = `
+            .quick-card {
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.3s;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            }
+            .quick-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            }
+            .guide-header {
+                padding: 15px;
+                background: #f8f9fa;
+                border-radius: 8px;
+                cursor: pointer;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .guide-header:hover {
+                background: #e9ecef;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
